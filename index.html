@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LingoPro Ultra</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+    
+    <section id="auth-screen" class="screen auth-active">
+        <div class="auth-content active-fade">
+            <div class="duo-owl">🐥</div>
+            <h1 class="auth-title">LingoPro</h1>
+            <p class="auth-subtitle">Твой прогресс ждет тебя!</p>
+            
+            <div class="input-group">
+                <input type="text" id="username-input" placeholder="Введите ваше имя" maxlength="15">
+                <div id="input-error" class="error-msg hidden">Имя слишком короткое 🐣</div>
+            </div>
+            
+            <button class="btn-primary main-btn" id="login-trigger" onclick="loginUser()">
+                НАЧАТЬ ОБУЧЕНИЕ
+            </button>
+        </div>
+    </section>
+
+    <div id="app-interface" class="hidden">
+        <header>
+            <div class="status-bar">
+                <div class="status-item">🌍 EN</div>
+                <div class="status-item" style="color: var(--orange)">🔥 <span id="xp-count">0</span></div>
+                <div class="status-item" style="color: var(--red)">❤️ <span id="lives-count">3</span></div>
+            </div>
+        </header>
+
+        <main id="main-content">
+            <section id="home-screen" class="screen-content active">
+                <div class="welcome-header">
+                    <span class="welcome-text">Привет, <span id="user-name-welcome">Ученик</span>! 👋</span>
+                    <p>Твой путь обучения:</p>
+                </div>
+
+                <div id="units-container" class="units-path"></div>
+
+                <div class="action-grid">
+                    <div class="action-card learn" onclick="startLearning()">
+                        <div class="action-icon">📘</div>
+                        <span>Урок</span>
+                    </div>
+                    <div class="action-card practice" onclick="startQuiz()">
+                        <div class="action-icon">🧠</div>
+                        <span>Практика</span>
+                    </div>
+                    <div class="action-card master" onclick="showSection('dictionary-screen')">
+                        <div class="action-icon">📚</div>
+                        <span>Словарь</span>
+                    </div>
+                </div>
+
+                <div class="daily-stats-row">
+                    <div class="mini-stat">
+                        <span class="mini-icon">🎯</span>
+                        <div class="mini-text">
+                            <span class="mini-val">100 XP</span>
+                            <span class="mini-lab">Цель дня</span>
+                        </div>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-icon">⚡</span>
+                        <div class="mini-text">
+                            <span class="mini-val">Level <span id="home-level">1</span></span>
+                            <span class="mini-lab">Твой ранг</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="congrats-screen" class="screen-content" style="text-align: center;">
+                <div class="learning-card" style="padding: 40px 20px;">
+                    <div style="font-size: 80px;">🎉</div>
+                    <h1 style="color: var(--orange);">УРОВЕНЬ ПРОЙДЕН!</h1>
+                    <p id="congrats-text">Вы успешно завершили этот раздел и получили 50 XP</p>
+                    <button id="next-unit-btn" class="btn-primary" style="margin-top: 20px;">ПЕРЕЙТИ ДАЛЬШЕ</button>
+                </div>
+            </section>
+
+            <section id="learning" class="screen-content">
+                <div class="learning-card">
+                    <img id="image" class="main-img" src="">
+                    <h2 id="word" style="font-size: 36px; color: var(--blue); margin: 10px 0;"></h2>
+                    <div style="background: #f0f9ff; padding: 15px; border-radius: 15px; cursor: pointer;" onclick="document.getElementById('translation').classList.toggle('visible')">
+                        <p id="translation" class="hidden-text" style="margin: 0; color: var(--green);"></p>
+                        <small style="color: var(--gray)">Нажми, чтобы увидеть перевод</small>
+                    </div>
+                </div>
+                <div class="learning-card" style="border-style: dashed;">
+                    <p id="dialogue" style="font-style: italic; color: var(--text); font-size: 18px;"></p>
+                </div>
+                <button class="btn-primary" onclick="nextWord()">ПОНЯТНО, ДАЛЬШЕ</button>
+            </section>
+
+            <section id="quiz" class="screen-content">
+                <h2 id="quiz-word" style="text-align: center; margin-bottom: 30px; color: var(--text);">...</h2>
+                <div id="answers" style="width: 100%;"></div>
+            </section>
+
+            <section id="dictionary-screen" class="screen-content">
+                <h2 style="color: var(--text); border-bottom: 3px solid var(--gray-l); padding-bottom: 10px;">Моя библиотека</h2>
+                <div id="dict-list" style="width: 100%;"></div>
+            </section>
+
+            <section id="quiz-results" class="screen-content" style="text-align: center;">
+    <div class="learning-card" style="padding: 40px 20px;">
+        <div id="result-emoji" style="font-size: 80px; margin-bottom: 10px;">🏆</div>
+        <h2 id="result-title" style="color: var(--accent); margin-bottom: 10px;">Отличная работа!</h2>
+        
+        <div class="stats-row" style="display: flex; justify-content: space-around; margin: 25px 0;">
+            <div class="stat-item">
+                <span style="display: block; font-size: 24px; font-weight: 800;" id="res-xp">+0</span>
+                <span style="color: var(--text-muted); font-size: 14px;">Опыт (XP)</span>
+            </div>
+            <div class="stat-item">
+                <span style="display: block; font-size: 24px; font-weight: 800;" id="res-accuracy">0%</span>
+                <span style="color: var(--text-muted); font-size: 14px;">Точность</span>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="showSection('home-screen')">ПРОДОЛЖИТЬ</button>
+    </div>
+</section>
+
+            <section id="profile-screen" class="screen-content">
+                <div class="learning-card profile-main">
+                    <div class="avatar-circle">👤</div>
+                    <h2 id="user-display-name">Ученик</h2>
+                    <div class="badge-row">
+                        <span class="level-tag">Уровень <span id="level-display">1</span></span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon">🔥</span>
+                        <span class="stat-value" id="stats-xp">0</span>
+                        <span class="stat-label">Всего XP</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🏆</span>
+                        <span class="stat-value" id="stats-lvl">1</span>
+                        <span class="stat-label">Ранг</span>
+                    </div>
+                </div>
+
+                <h3 style="text-align: left; width: 100%; color: var(--text); margin-top: 20px;">Достижения</h3>
+                <div class="achievements-container">
+                    <div class="ach-item locked" id="ach-1">
+                        <div class="ach-icon">🌟</div>
+                        <div class="ach-info">
+                            <div class="ach-title">Первые шаги</div>
+                            <div class="ach-desc">Набери первые 50 XP</div>
+                        </div>
+                    </div>
+                    <div class="ach-item locked" id="ach-2">
+                        <div class="ach-icon">⚡</div>
+                        <div class="ach-info">
+                            <div class="ach-title">Мастер квизов</div>
+                            <div class="ach-desc">Достигни 3-го уровня</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="background: var(--red); border-color: var(--red-d); margin-top: 30px;" onclick="resetProgress()">СБРОСИТЬ ПРОГРЕСС</button>
+            </section>
+        </main>
+
+        <footer id="bottom-nav">
+            <button class="nav-item active" onclick="showSection('home-screen', this)">🏠</button>
+            <button class="nav-item" onclick="startQuiz(); showSection('quiz', this)">🧠</button>
+            <button class="nav-item" onclick="showSection('dictionary-screen', this)">📚</button>
+            <button class="nav-item" onclick="showSection('profile-screen', this)">👤</button>
+        </footer>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
